@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperGestão - Utilizadores</title>
+<style>
+    body { margin: 0; font-family: Arial; background: #f3f5f4; }
+    header { background: #10392a; color: white; padding: 16px; }
+    main { padding: 16px; }
+    table { background: white; border-collapse: collapse; }
+    input, select, button { padding: 8px; margin: 4px; }
+    td, th { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+</style>
+    
+<header><h1>Utilizadores</h1></header>
+
+<main>
+    <p><a href="painel.html">Voltar ao painel</a></p>
+    <form id="novo" autocomplete="off">
+        <input id="nome" placeholder="Nome" required>
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="senha" type="password" placeholder="Senha (8 ou mais)" autocomplete="new-password" required>
+        <select id="perfil">
+            <option value="caixa">Caixa</option>
+            <option value="stock">Stock</option>
+            <option value="gerente">Gerente</option>
+            <option value="administrador">Administrador</option>
+        </select>
+        <button>Criar</button>
+    </form>
+    <p id="mensagem"></p>
+        <table>
+            <thead><tr><th>Nome</th><th>Email</th><th>Perfil</th></tr></thead>
+            <tbody id="lista"></tbody>
+        </table>
+    </main>
+    
+    <script>
+        const token = sessionStorage.getItem('token');
+        if (!token) location.href = 'login.html';
+
+        async function listar() {
+            const resposta = await fetch('/api/utilizadores', { headers: { Authorization: 'Bearer ' + token } });
+            if (!resposta.ok) {
+                location.href = 'painel.html';
+                return;
+            }
+            const lista = await resposta.json();
+            const corpo = document.getElementById('lista');
+            corpo.innerHTML = '';
+            lista.forEach((u) => {
+                const linha = corpo.insertRow();
+                linha.insertCell().textContent = u.nome;
+                linha.insertCell().textContent = u.email;
+                linha.insertCell().textContent = u.perfil; 
+            });
+        }
+    document.getElementById('novo').onsubmit = async (evento) => {
+        evento.preventDefault();
+        const campo = (id) => document.getElementById(id);
+        const resposta = await fetch('/api/utilizadores', {
+            method: 'POST',
+            headers: { 'Content-type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({
+                nome: campo('nome').value,
+                email: campo('email').value,
+                senha: campo('senha').value,
+                perfil: campo('perfil').value,
+            }),
+        });
+        const dados = await resposta.json();
+        campo('mensagem').textContent = resposta.ok ? 'Utilizador criado!' : dados.erro;
+        if (resposta.ok) {
+            campo('novo').resert();    
+        listar();
+        }
+    };
+    listar();
+</script>

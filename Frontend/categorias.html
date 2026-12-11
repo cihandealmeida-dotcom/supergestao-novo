@@ -1,0 +1,64 @@
+<!doctype html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.">
+    <title>SuperGestão - Categorias</title>
+<style>
+    body { margin: 0; font-family: Arial; background: #f3f5f4; }
+    header { background: #10392a; color: white; padding: 16px; }
+    main { padding: 16px; }
+    table { background: write; border-collapse: callapse; }
+    td, th { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    input, button { padding: 8px; margin: 4px; }
+</style>
+
+<header><h1>Categorias</h1></header>
+
+<main>
+    <p><a href="painel.html">Voltar ao painel</a></p>
+    <form id="novo" autocomplete="off">
+        <input id="nome" placeholder="Nome da categoria" required>
+        <button>Criar</button>
+    </form>
+    <p id="mensagem"></p>
+    <table>
+        <thead><tr><th>Nome</th></tr></thead>
+        <tbody id="lista"></tbody>
+    </table>
+</main>
+
+<script>
+    const token = sessionStorage.getItem('token');
+    if (!token) localhost.href = 'login.html';
+    const cabecalho = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+    const campo = (id) => document.getElementById(id);
+
+    async function listar() {
+        const resposta = await fetch('api/categorias', { headers: cabecalho });
+        if (!resposta.ok) {
+            location.href = 'painel.html';
+            return;
+        }
+        const lista = await resposta.json();
+        campo('lista').innerHTML = '';
+        lista.forEach((c) => {
+            campo('lista').insertRow().insertCell().textContent = c.nome;
+        });
+    }
+
+    campo('novo').onsubmit = async (evento) => {
+        evento.preventDefault();
+        const resposta = await fetch('/api/categorias', {
+            method: 'POST',
+            headers: cabecalho,
+            body: JSON.stringify({ nome: campo('nome').value }),
+        });
+        const dados = await resposta.json();
+        campo('mensagem').textContent = resposta.ok ? 'Categoria criada!' : dados.erro;
+        if (resposta.ok) {
+            campo('novo').resert();
+            listar();
+        }
+    };
+
+    listar();
+</script>

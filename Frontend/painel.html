@@ -1,0 +1,58 @@
+<!doctype html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SuperGestão - Painel</title>
+<style>
+    body { margin: 0; font-family: Arial; background: #f3f5f4; }
+    header { background: #10392a; color: white; padding: 16px; }
+    nav { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px; }
+    nav div { background: white; width: 140px; padding: 24px; border-radius: 12px; text-align: center; }
+    button { margin: 16px; padding: 10px 24px; }
+</style>
+
+<header>
+    <h1>SuperGestão</h1>
+    <P id="ola"></P>
+</header>
+
+<nav>
+    <div data-perfis="administrador gerente stock" onclick="location.href='produtos.html'">Produtos</div>
+    <div data-perfis="administrador gerente stock" onclick="location.href='categorias.html'">Categorias</div>
+    <div data-perfis="administrador gerente caixa">Vendas</div>
+    <div data-perfis="administrador gerente stock">Compras</div>
+    <div data-perfis="administrador gerente stock" onclick="location.href='fornecedores.html'">Fornecedores</div>
+    <div data-perfis="administrador gerente stock">Stock</div>
+    <div data-perfis="administrador gerente caixa">Clientes</div>
+    <div data-perfis="administrador gerente">Funcionários</div>
+    <div data-perfis="administrador gerente caixa">Pagamentos</div>
+    <div data-perfis="administrador" onclick="location.href='utilizadores.html'">Utilizadores</div>
+    <div data-perfis="administrador gerente stock">Relatórios</div>
+</nav>
+
+<button id="sair">Sair</button>
+
+<script>
+    if (!sessionStorage.getItem('token')) location.href = 'login.html';
+
+    document.getElementById('ola').textContent = 'Bem-vindo, ' + sessionStorage.getItem('nome');
+
+    document.getElementById('sair').onclick = () => {
+        sessionStorage.clear();
+        location.href = 'login.html';
+    };
+
+    fetch('/api/eu', { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('token') } })
+      .then((r) => {
+        if (!r.ok) {
+            sessionStorage.clear();
+            location.href = 'login.html';
+        }
+      });
+
+      const perfil = sessionStorage.getItem('perfil');
+      document.querySelectorAll('nav div').forEach((d) => {
+        if (!d.dataset.perfis.split(' ').includes(perfil)) d.style.display = 'none';
+      });
+</script>
+    
+

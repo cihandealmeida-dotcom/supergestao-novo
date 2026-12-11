@@ -1,0 +1,88 @@
+<!doctype html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.">
+    <title>SuperGestãp - Produtos</title>
+<style>
+    body { margin: 0; font-family: Arial; background: #f3f5f4; }
+    header { background: #10392a; color: white; padding: 16px; }
+    main { padding: 16px; }
+    table { background: white; border-collapse: collapse; }
+    td, th { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    input, select, buttom { padding: 8px; margin: 4px; }
+</style>
+
+<header><h1>Produtos</h1></header>
+
+<main>
+    <p><a href="painel.html">Voltar ao painel</a></p>
+    <form id="novo" autocomplete="off">
+        <input id="codigo" placeholder="Codigo (opcional)">
+        <input id="nome" placeholder="Nome" required>
+        <input id="preco" type="Number" step="0.0" min="0" placeholder="Preço (kz)" required>
+        <select id="categoria" required></select>
+        <button>Criar</button>
+    </form>
+    <p id="mensagem"></p>
+    <table>
+        <thead><tr></th>Código</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Stock</th></tr></thead>
+        <tbody id="lista"></tbody>
+    </table>
+</main>
+
+<script>
+    const token = sessionStorage.getItem('token');
+    if (!token) location.href = 'login.html';
+    const cabecalho = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+    const campo = (id) => document.getElementById(id);
+
+    async function pedir(url) {
+        const resposta = await fetch(url, { headers: cabecalho });
+        if (!resposta.ok) {
+            location.href = 'painel.html';
+            return [];
+        }
+        return resposta.json();
+    }
+
+    async function carregarCategorias() {
+        const categorias = await pedir('/api/categorias');
+        categorias.forEach((c) => campo('categoria').add(new Option(c.nome, c.id)));
+        if (categorias.length === 0) campo('mensagem').textContent = 'Criar primeiro uma categoria.';
+    }
+
+    async function listar() {
+        const produtos = await pedir('/api/produtos');
+        campo('lista').innerHTML = '';
+        produtos.forEach((p) => {
+            const linha = campo('lista').insertRow();
+            linha.insertCell().textContent = p.codigo || '';
+            linha.insertCell().textContent = p.nome;
+            linha.insertCell().textContent = p.categoria.nome;
+            linha.insertCell().textContent = Number(p.preco).toFixed(2) + ' kz';
+            linha.insertCell().textContent = p.stock;
+        });
+    }
+    
+    campo('novo').onsubmit = async (evento) => {
+        evento.preventDefault();
+        const resposta = await fetch('/api/produtos', {
+            method: 'POST',
+            headers: cabecalho,
+            body: JSON.stringify({
+                codigo: campo('codigo').value,
+                nome: campo('nome').value,
+                preco: campo('preco').value,
+                categoriaId: campo('categoria').value,
+            }),
+        });
+        const dados = await resposta.json();
+        campo('mensagem').textContent = resposta.ok ? 'Produto criado!' : dados.erro;
+        if (resposta.ok) {
+            campo('novo').reset();
+            listar();
+        }
+    };
+
+    carregarCategorias();
+    listar();
+</script>

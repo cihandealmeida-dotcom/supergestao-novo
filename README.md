@@ -4,7 +4,7 @@ Sistema web para a gestão de um supermercado.
 
 Funcionalidades
 
-* Já feitas *
+* Já feitas 
 
 - Login de utilizadores
 - Painel principal com menu por perfil de acesso
@@ -13,10 +13,10 @@ Funcionalidades
 - Produtos, com codigo único
 - Registo de fornecedores
 
-  * Em desevolvimento *
+  * Em desevolvimento 
   - Compras e controlo de stock
 
-  * Planeadas *
+  * Planeadas 
 
 - Vendas
 - Clientes e funcionarios

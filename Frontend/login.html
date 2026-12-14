@@ -1,0 +1,43 @@
+<!doctype html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SuperGestão</title>
+    <style>
+        body { font-family: Arial; background: #10392a; padding:40px 16px; }
+        form { background: write; max-width: 300px; margin: auto; padding: 24px; border-radius: 12px; }
+        input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; font-size: 16px; }
+        button { background: #1f7a52; color: white; border: 0; }
+    </style>
+
+    <form id="entrar">
+        <h1>SuperGestão</h1>
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="senha" type="password" placeholder="Senha" required>
+        <button>Entrar</button>
+        <p id="mensagem"></p>
+    </form>
+
+    <script>
+        const campo = (id) => document.getElementById(id);
+
+        campo('entrar').onsubmit = async (evento) => {
+            evento.preventDefault();
+            const resposta = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'ContenT-type': 'application/json' },
+                body: JSON.stringify({ email: campo('email').value, senha: campo('senha').value })
+            });
+            if (resposta.status === 500) {
+                campo('mensagem').textContent = 'Erro no servidor. Vê o terminal.';
+                return;
+            }
+            const dados = await resposta.json();
+            if (resposta.ok) {
+                sessionStorage.setItem('token', dados.token);
+                sessionStorage.setItem('nome', dados.nome);
+                sessionStorage.setItem('perfil', dados.perfil);
+                location.href = 'painel.html';
+            }
+            campo('mensagem').textContent = resposta.ok ? 'Bem-vindo, ' + dados.nome : dados.erro;
+        };
+    </script>

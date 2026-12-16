@@ -8,7 +8,7 @@ const CompraItem = sequelize.define('CompraItem', {
     custo: { type: DataTypes.DECIMAL(12, 2), allowNull: false, defaultValue: 0 },
 }, { tableName: 'itens_compra' });
 
-compra.hasMany(CompraItem, {
+Compra.hasMany(CompraItem, {
     as: 'itens',
     foreignKey: { name: 'compraId', allowNull: false },
 });

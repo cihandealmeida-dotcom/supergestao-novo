@@ -1,6 +1,6 @@
-const express = require('./express');
+const express = require('express');
 const Cliente = require('../models/Cliente');
-const { entrar, so } = require('..middleware/auth');
+const { entrar, so } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(entrar, so ('administrador', 'gerente', 'caixa'));
@@ -18,7 +18,7 @@ router.post('/', async (req, res) => {
         nif: String(nif || '').trim() || null,
     };
     if (!dados.nome) {
-        return res.status(400).json({ erro: 'Escreveo nome do cliente.' });
+        return res.status(400).json({ erro: 'Escreve nome do cliente.' });
     }
     try { 
         await Cliente.create(dados);
